@@ -31,7 +31,7 @@ export const PARTS = Object.freeze({
   flatbuffers: { licence: 'Apache-2.0 (LICENSE)' },
   'http-request': { licence: 'GPL-2.0 or AGPL-3.0-or-later (COPYING)' },
   'jwt-cpp': { licence: 'MIT (LICENSE)' },
-  'libbpf-bootstrap': { licence: 'BSD-3-Clause (LICENSE in its repository)', upstream: 'https://github.com/libbpf/libbpf-bootstrap' },
+  'libbpf-bootstrap': { licence: 'the libbpf.so the agent ships is libbpf, LGPL-2.1-only OR BSD-2-Clause (LICENSE in libbpf, its submodule); its own files BSD-3-Clause (LICENSE)', upstream: 'https://github.com/libbpf/libbpf-bootstrap' },
   libdb: { licence: 'AGPL-3.0, its examples under their own (LICENSE)' },
   libpcre2: { licence: 'BSD-3-Clause, with an exemption for binaries (LICENCE)' },
   libyaml: { licence: 'MIT (LICENSE)' },

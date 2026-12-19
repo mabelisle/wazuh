@@ -41,9 +41,12 @@ node packages/arch/make-sources.mjs <wazuh-agent rpm> <out dir>
 ```
 
 - `build-library.sh` downloads what Wazuh's build downloads, checks each file against `deps.sha256`, then builds with
-  the network cut off (`unshare --net`, no root needed). It runs the data provider's tests, and checks that the
-  library needs nothing the rpm's own runtime does not offer (glibc 2.38 at most). Its last line is the library's
-  SHA-256, size and build time.
+  the network cut off (`unshare --net`, no root needed), and with no compiler flags from the environment. It runs
+  the data provider's tests, and checks that the library needs nothing the rpm's own runtime does not offer (glibc
+  2.38 at most). CMake adds the build tree's folders to the library's search path, after Wazuh's `$ORIGIN`, and
+  takes them out only when it installs, which Wazuh's build does not do: the script links the library again
+  without them, and `library-paths.sh` checks that its search path is `$ORIGIN` alone and that it names neither the
+  build folder nor the home folder. Its last line is the library's SHA-256, size and build time.
 - A build is not identical to the byte. **A rebuilt library changes its pin**: put the new values in `pins.json`'s
   `library`, and the package is a new release.
 - `make-package.mjs` refuses an rpm or a library that does not match its pin.
@@ -62,7 +65,8 @@ node packages/arch/make-sources.mjs <wazuh-agent rpm> <out dir>
    pacman: an upgrade from the last release keeps the configuration and the key, and an older glibc is refused
    when no repository offers a newer one.
 6. `release` stays as it is when only the Wazuh version moves: the package's version then starts from Wazuh's
-   (`5.0.1-1.2`). Raise it when what this folder makes from the same rpm changes.
+   (`5.0.1-1.3`). Raise it when what this folder makes from the same rpm changes, in `pins.json` and in
+   `arch-package.mjs` (a test holds the two together).
 
 ## Sources and licences
 

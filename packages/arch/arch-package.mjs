@@ -32,12 +32,14 @@ const KEPT_GHOSTS = '/var/ossec/etc/';
 // SysV start scripts: Arch, CachyOS and Manjaro run systemd, which starts the agent from its unit, and there Wazuh's
 // %post deletes the script; shipped, pacman would find it gone at every later upgrade.
 const LEFT_OUT = '/etc/rc.d/';
-// This repository's own release of the package, after Wazuh's (pkgver 5.0.0-1.2): raised when what it makes from the
-// same rpm changes, so that a device sees an upgrade. pins.json gives it to make-package.mjs.
+// This repository's own release of the package, after Wazuh's (pkgver 5.0.0-1.3): raised when what it makes from the
+// same rpm changes, so that a device sees an upgrade. pins.json's release, which make-package.mjs passes, is the same
+// number (a test holds them together).
 // 1 (2026-12-17): no SysV script, the installer folder put back, folder modes set before unpacking, backup only what
 //   rpm keeps.
 // 2 (2026-12-18): libsysinfo.so rebuilt with two fixes, which needs glibc 2.38.
-const PACKAGE_RELEASE = 2;
+// 3 (2026-12-19): libsysinfo.so linked without the build's folders in its search path ($ORIGIN alone).
+export const PACKAGE_RELEASE = 3;
 const MADE_BY = 'github.com/mabelisle/wazuh';
 // The rpm's requirements (coreutils, findutils, procps, /bin/sh, groupadd/useradd), by their Arch names; all in base.
 // glibc 2.38 for the rebuilt libsysinfo.so (README.md): Wazuh's own programs need less.

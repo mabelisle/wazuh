@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { archPackage, readRpm } from '../arch-package.mjs';
+import { archPackage, PACKAGE_RELEASE, readRpm } from '../arch-package.mjs';
 import { BUILT, GHOST, makeRpm, sampleFiles, sampleScripts, TRIGGERIN } from './rpm-fixture.mjs';
 
 // --- a tar reader for the tests ---
@@ -155,6 +155,11 @@ test('archPackage: a replacement for a path the rpm does not hold as a shipped f
   for (const where of ['/var/ossec/lib/libnothere.so', '/var/ossec/lib', '/var/ossec/etc/ossec.conf', '/etc/rc.d/init.d/wazuh-agent']) {
     assert.throws(() => archPackage(rpm, { release: 2, replace: { [where]: REBUILT } }), /not in the rpm/, where);
   }
+});
+
+test('the package\'s release is one number: pins.json\'s, which make-package.mjs passes, is the default', () => {
+  const pins = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'pins.json'), 'utf8'));
+  assert.equal(pins.release, PACKAGE_RELEASE);
 });
 
 test('archPackage: the release is a whole number from 1', () => {

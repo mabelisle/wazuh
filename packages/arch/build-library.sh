@@ -32,6 +32,9 @@ export GIT_CEILING_DIRECTORIES=$WORK
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 # Inside the build's namespace only one user exists: archives are unpacked as that user, not as their owners.
 export TAR_OPTIONS=--no-same-owner
+# Wazuh's make and CMake add the compiler flags of the environment to their own: a shell that exports makepkg.conf's
+# (-march=native among them) would make a library for this computer's processor only.
+unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
 
 # ---- inputs
 [ "$(sha256sum "$RPM" | cut -d' ' -f1)" = "$(pin rpm.sha256)" ] || die "$RPM does not match pins.json's rpm.sha256"
@@ -129,6 +132,13 @@ tree "$WORK/ship"
 offline make -C "$WORK/ship/src" deps TARGET=agent > "$WORK/ship.log" 2>&1 || die "make deps (offline) failed: $WORK/ship.log"
 helper_deps "$WORK/ship/src" offline
 offline make -C "$WORK/ship/src" -j"$JOBS" TARGET=agent >> "$WORK/ship.log" 2>&1 || die "the agent did not build: $WORK/ship.log"
+# CMake adds the build tree's folders to the library's search path, after Wazuh's own $ORIGIN, and takes them out
+# only on `cmake --install`, which Wazuh's make does not run. The library is linked again by CMake's own link
+# script, without them, so that it names no folder of this computer (library-paths.sh checks).
+DP=$WORK/ship/src/build/data_provider
+tr ' ' '\n' < "$DP/CMakeFiles/sysinfo.dir/link.txt" | awk -v tree="-Wl,-rpath,$WORK/" 'index($0, tree) == 1 { n++; next } { print } END { exit n != 1 }' |
+  paste -sd' ' > "$DP/CMakeFiles/sysinfo.dir/link-ship.txt" || die "the link script does not hold one search path of the build tree: $DP"
+offline cmake -E chdir "$DP" cmake -E cmake_link_script CMakeFiles/sysinfo.dir/link-ship.txt >> "$WORK/ship.log" 2>&1 || die "linking again failed: $WORK/ship.log"
 BUILT=$WORK/ship/src/build/lib/libsysinfo.so
 LIB=$WORK/libsysinfo.so
 strip --strip-unneeded -o "$LIB" "$BUILT"
@@ -159,6 +169,7 @@ for needed in $(readelf -d "$LIB" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p'
   esac
 done
 nm "$BUILT" | grep -q __gcov && problems+=("holds coverage code (__gcov)")
+"$HERE/library-paths.sh" "$LIB" "$WORK" "$HOME" || problems+=("names a folder of this computer (above)")
 # Third-party code on the library's link line: Berkeley DB, dbus and the HTTP helper are built in, as in Wazuh's own
 # library; OpenSSL's libcrypto.a is listed too, but its functions come from libwazuhext.so at run time.
 LINK=$WORK/ship/src/build/data_provider/CMakeFiles/sysinfo.dir/link.txt

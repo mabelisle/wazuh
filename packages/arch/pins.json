@@ -9,6 +9,11 @@
     "url": "https://packages.wazuh.com/production/5.x/yum/wazuh-agent-5.0.0.x86_64.rpm",
     "sha256": "eb21741a0af40de8dc4265f7396f0bec8248b0580dcb53643bfdb837e3ab2a35"
   },
-  "library": null,
+  "library": {
+    "file": "libsysinfo.so",
+    "sha256": "14d355a3b7189a730fdc4c6b14e3028a1eadf97e63f8c1fcb23bcf7f9bf115c2",
+    "bytes": 3181328,
+    "builtAt": 1797642957
+  },
   "release": 2
 }

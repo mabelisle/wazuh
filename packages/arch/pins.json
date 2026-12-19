@@ -1,0 +1,14 @@
+{
+  "wazuh": {
+    "version": "5.0.0",
+    "tag": "v5.0.0",
+    "commit": "d474bba8f861e9f290fb032625ef4ad96898525a"
+  },
+  "rpm": {
+    "file": "wazuh-agent-5.0.0.x86_64.rpm",
+    "url": "https://packages.wazuh.com/production/5.x/yum/wazuh-agent-5.0.0.x86_64.rpm",
+    "sha256": "eb21741a0af40de8dc4265f7396f0bec8248b0580dcb53643bfdb837e3ab2a35"
+  },
+  "library": null,
+  "release": 2
+}

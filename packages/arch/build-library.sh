@@ -74,12 +74,30 @@ chmod +x "$SHIM/curl"
 tree() { rm -rf "$1" && mkdir -p "$1" && git -C "$REPO" archive "$COMMIT" | tar -x -C "$1"; }
 through() { env PATH="$SHIM:$PATH" SHIM_MODE="$1" SHIM_MIRROR="$MIRROR" SHIM_REAL_CURL="$REAL_CURL" "${@:2}"; }
 offline() { unshare --map-root-user --net env PATH="$SHIM:$PATH" SHIM_MODE=serve SHIM_MIRROR="$MIRROR" SHIM_REAL_CURL=/bin/false "$@"; }
+# The HTTP helper's CMake downloads, while it configures, each library it needs that external/ lacks (cpp-httplib),
+# from Wazuh's site at its own default address. They are fetched here and unpacked where it looks, as it would.
+helper_deps() { # <src dir> <how: through record | offline>
+  local src=$1 cm=$1/shared_modules/http-request/CMakeLists.txt v name url
+  shift
+  v=$(sed -n 's/^ *set(EXTERNAL_DEPS_VERSION "\([0-9]*\)")$/\1/p' "$cm")
+  grep -qF 'set(RESOURCES_URL "https://packages.wazuh.com/deps/${EXTERNAL_DEPS_VERSION}/libraries/sources")' "$cm" &&
+    grep -qF 'set(PRECOMPILED_RESOURCES_URL "https://packages.wazuh.com/deps/${EXTERNAL_DEPS_VERSION}/libraries/linux/amd64")' "$cm" &&
+    [ -n "$v" ] || die "the HTTP helper's download addresses are not the ones this script knows: $cm"
+  for name in $(sed -n 's/^set(EXTERNAL_RES \(.*\))$/sources:\1/p; s/^set(PRECOMPILED_EXTERNAL_RES \(.*\))$/linux\/amd64:\1/p' "$cm" |
+    awk -F: '{ n = split($2, a, " "); for (i = 1; i <= n; i++) print $1 "/" a[i] }'); do
+    [ ! -e "$src/external/${name##*/}" ] || continue
+    url=https://packages.wazuh.com/deps/$v/libraries/$name.tar.gz
+    "$@" curl -o "$src/external/${name##*/}.tar.gz" "$url" || die "the HTTP helper's ${name##*/} could not be had: $url"
+    tar -xzf "$src/external/${name##*/}.tar.gz" -C "$src/external" && rm "$src/external/${name##*/}.tar.gz"
+  done
+}
 listed() { (cd "$MIRROR" && find . -type f ! -name .log ! -name '*.part' | sed 's#^\./##' | LC_ALL=C sort | xargs -r -d '\n' sha256sum); }
 
 # ---- fetch: what Wazuh's make deps downloads
 say "fetch: what make deps downloads, into $MIRROR"
 tree "$WORK/fetch"
 through record make -C "$WORK/fetch/src" deps TARGET=agent > "$WORK/fetch.log" 2>&1 || die "make deps failed: $WORK/fetch.log"
+helper_deps "$WORK/fetch/src" through record
 rm -rf "$WORK/fetch"
 listed > "$WORK/mirror.sha256"
 if [ ! -f "$LOCK" ]; then
@@ -94,6 +112,7 @@ diff <(cut -c67- "$LOCK") <(cut -c67- "$WORK/mirror.sha256") > "$WORK/mirror.dif
 say "test build (data provider tests), offline"
 tree "$WORK/test"
 offline make -C "$WORK/test/src" deps TARGET=agent > "$WORK/test.log" 2>&1 || die "make deps (offline) failed: $WORK/test.log"
+helper_deps "$WORK/test/src" offline
 # Wazuh's C unit tests need cmocka; where it is missing they fail to build, and -k builds the rest.
 offline make -C "$WORK/test/src" -j"$JOBS" -k TARGET=agent TEST=1 >> "$WORK/test.log" 2>&1 || true
 offline make -C "$WORK/test/src/build/data_provider" -j"$JOBS" >> "$WORK/test.log" 2>&1 || die "the data provider did not build: $WORK/test.log"
@@ -108,6 +127,7 @@ grep -E "tests passed|PASSED" "$WORK/test-run.log"
 say "ship build (no test code), offline"
 tree "$WORK/ship"
 offline make -C "$WORK/ship/src" deps TARGET=agent > "$WORK/ship.log" 2>&1 || die "make deps (offline) failed: $WORK/ship.log"
+helper_deps "$WORK/ship/src" offline
 offline make -C "$WORK/ship/src" -j"$JOBS" TARGET=agent >> "$WORK/ship.log" 2>&1 || die "the agent did not build: $WORK/ship.log"
 BUILT=$WORK/ship/src/build/lib/libsysinfo.so
 LIB=$WORK/libsysinfo.so

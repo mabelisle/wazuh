@@ -1,4 +1,5 @@
 2fa11ab64b1ff00dcea08bfaa9bca0974a6948ca385d571ed4acbbd098c0bf83  github.com/wazuh/wazuh-http-request/tarball/fee1fd3ff6507d381018256576686e76c1079465
+478f22b9d067f793191c8bbfd9dbf06d11a85fbac891c493348c70270e5cc151  packages.wazuh.com/deps/19/libraries/sources/cpp-httplib.tar.gz
 ed7797fe9531060ebea1c19fae2fdeca6519c335757f251cb3cd71a6fa8325d2  packages.wazuh.com/deps/pool/audit-userspace/2.8.4-59d5e5bef591/linux/amd64/audit-userspace.tar.gz
 8fb85f89aea753b5ff00e50af89ffb998825035bba90138dcd1731957fd37579  packages.wazuh.com/deps/pool/benchmark/1.6.1-8f5fe6614d46/sources/benchmark.tar.gz
 01438b41fd3e404fe4d1c7961103113c8b8fdfff2f7a3942571d108eda9f35c6  packages.wazuh.com/deps/pool/bzip2/1.0.8-0073d9226d8e/linux/amd64/bzip2.tar.gz

@@ -73,7 +73,12 @@ each third-party part Wazuh's agent build takes in, as Wazuh's own dependency po
 
 ## Where the fixes stand at Wazuh
 
-Not yet sent.
+Sent on 2026-12-19, to Wazuh's `5.0.1` branch:
+
+| Fix | Issue | Pull request | Branch here |
+|---|---|---|---|
+| The OS without a version number | [#42817](https://github.com/wazuh/wazuh/issues/42817) | [#42819](https://github.com/wazuh/wazuh/pull/42819) | `fix/os-version-without-version-id` |
+| The pacman packages | [#42818](https://github.com/wazuh/wazuh/issues/42818) | [#42820](https://github.com/wazuh/wazuh/pull/42820) | `feat/pacman-packages` |
 
 When a Wazuh release carries both fixes, this branch and its packages are no longer needed: the last release here
 says which Wazuh release to use instead.

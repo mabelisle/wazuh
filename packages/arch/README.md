@@ -24,8 +24,9 @@ The two commits after the release tag on this branch are the fixes, each with it
 Everything in the package is Wazuh's rpm as Wazuh built it, its install scripts included, except:
 
 - `/var/ossec/lib/libsysinfo.so` is rebuilt from this branch. `.PKGINFO` says so, with the date it was built.
-- It depends on `glibc>=2.38`, which the rebuilt library needs. pacman refuses the package on an older system
-  before it changes anything.
+- It depends on `glibc>=2.38`, which the rebuilt library needs. On an older system pacman refuses it only when no
+  repository offers a newer glibc; otherwise it offers to upgrade glibc along with it. Check first with
+  `pacman -T "glibc>=2.38"` (it prints what is missing) and update the system on its own.
 
 The package is not compressed, and the same rpm and library always make the same bytes.
 
@@ -58,7 +59,8 @@ node packages/arch/make-sources.mjs <wazuh-agent rpm> <out dir>
    `deps.sha256` and `sources.sha256`, run each script once to write them, read them, and commit them.
 4. Build the library, pin it, make the package and the sources.
 5. Try the agent on an Arch-family system (the OS and the pacman packages are reported), and the package with
-   pacman: an upgrade from the last release keeps the configuration and the key, and an older glibc is refused.
+   pacman: an upgrade from the last release keeps the configuration and the key, and an older glibc is refused
+   when no repository offers a newer one.
 6. `release` stays as it is when only the Wazuh version moves: the package's version then starts from Wazuh's
    (`5.0.1-1.2`). Raise it when what this folder makes from the same rpm changes.
 
